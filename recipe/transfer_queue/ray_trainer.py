@@ -918,24 +918,22 @@ class RayPPOTrainer:
             wg.create_transferqueue_client(self.config)
 
         # create async rollout manager and request scheduler
-        self.async_rollout_mode = False
-        if self.config.actor_rollout_ref.rollout.mode == "async":
-            from .agent_loop import AgentLoopManager
+        from .agent_loop import AgentLoopManager
 
-            self.async_rollout_mode = True
-            if self.config.reward_model.enable and self.config.reward_model.enable_resource_pool:
-                rm_resource_pool = self.resource_pool_manager.get_resource_pool(Role.RewardModel)
-            else:
-                rm_resource_pool = None
+        self.async_rollout_mode = True
+        if self.config.reward_model.enable and self.config.reward_model.enable_resource_pool:
+            rm_resource_pool = self.resource_pool_manager.get_resource_pool(Role.RewardModel)
+        else:
+            rm_resource_pool = None
 
-            self.async_rollout_manager = AgentLoopManager(
-                config=self.config,
-                worker_group=self.actor_rollout_wg,
-                rm_resource_pool=rm_resource_pool,
-            )
+        self.async_rollout_manager = AgentLoopManager(
+            config=self.config,
+            worker_group=self.actor_rollout_wg,
+            rm_resource_pool=rm_resource_pool,
+        )
 
-            # TODO (TQ): initialize tq during worker init when enable TQ switch is stable
-            self.async_rollout_manager.create_transferqueue_client_for_workers()
+        # TODO (TQ): initialize tq during worker init when enable TQ switch is stable
+        self.async_rollout_manager.create_transferqueue_client_for_workers()
 
     def _save_checkpoint(self):
         from verl.utils.fs import local_mkdir_safe

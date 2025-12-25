@@ -150,13 +150,9 @@ class SpecRLTaskRunner:
             )
 
         if config.actor_rollout_ref.actor.strategy in {"fsdp", "fsdp2"}:
-            from recipe.specRL.fsdp_workers import SpecRLActorRolloutRefWorker, SpecRLAsyncActorRolloutRefWorker
+            from recipe.specRL.fsdp_workers import SpecRLAsyncActorRolloutRefWorker
 
-            actor_rollout_cls = (
-                SpecRLAsyncActorRolloutRefWorker
-                if config.actor_rollout_ref.rollout.mode == "async"
-                else SpecRLActorRolloutRefWorker
-            )
+            actor_rollout_cls = SpecRLAsyncActorRolloutRefWorker
             ray_worker_group_cls = RayWorkerGroup
 
         elif config.actor_rollout_ref.actor.strategy == "megatron":
